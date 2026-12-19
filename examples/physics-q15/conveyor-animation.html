@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第15题 · 传送带运动动画</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #111; }
+  body { font-family: "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif; line-height: 1.45; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 34px; }
+  h1 { font-size: 20px; margin: 0 0 14px; }
+  .figure { width: 80%; max-width: 780px; margin: 0 auto; }
+  svg { display: block; width: 100%; height: auto; background: #fff; }
+  .cap { margin: 10px 0 0; text-align: center; font-size: 14px; }
+  .controls { max-width: 780px; margin: 14px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  button { font: inherit; font-size: 14px; line-height: 1.2; color: #111; background: #fff; border: 1.5px solid #111; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  button:hover { background: #f2f2f2; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  button.active { background: #111; color: #fff; }
+  .progress { max-width: 780px; margin: 12px auto 0; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  input[type="range"] { flex: 1; min-width: 0; accent-color: #111; }
+  .live { max-width: 780px; margin: 12px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; font-size: 15px; }
+  .live b { font-variant-numeric: tabular-nums; }
+  .live .state { min-width: 15em; text-align: center; }
+  .printkey, .print-only { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 18mm 12mm; }
+    main { max-width: none; padding: 0; }
+    h1 { font-size: 16pt; margin-bottom: 10mm; }
+    .figure { width: 80%; max-width: none; }
+    .controls, .progress, .live { display: none; }
+    .anim { display: none; }
+    .printkey { display: inline; }
+    .print-only { display: inline; }
+    .cap { font-size: 10pt; margin-top: 5mm; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>第15题 · 传送带运动动画</h1>
+  <figure class="figure">
+    <svg id="stage" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第15题传送带装置与工件运动动画">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+        </marker>
+      </defs>
+      <rect width="800" height="440" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-width="1.5">
+        <circle cx="140" cy="340" r="20"/>
+        <circle cx="672" cy="66" r="18"/>
+        <line x1="140" y1="320" x2="340" y2="320"/>
+        <line x1="340" y1="320" x2="660" y2="80"/>
+        <line x1="340" y1="320" x2="430" y2="320" stroke-dasharray="5 4"/>
+        <path d="M 388 320 A 48 48 0 0 0 378.4 291.2"/>
+        <rect x="-11" y="-11" width="22" height="22" transform="translate(654.6 72.8) rotate(-37)" stroke-dasharray="4 4"/>
+        <line x1="150" y1="303" x2="195" y2="303" marker-end="url(#arr)"/>
+        <line x1="470.8" y1="194.4" x2="518.8" y2="158.4" marker-end="url(#arr)"/>
+      </g>
+      <g font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="20" fill="#000">
+        <text x="24" y="32">传送带 v=2 m/s（顺时针）</text>
+        <text x="24" y="58">正方向：AB段 →　BC段 ↗</text>
+        <text x="24" y="88">周期 T=2.8 s</text>
+        <text x="108" y="306">A</text>
+        <text x="324" y="350">B</text>
+        <text x="692" y="72">C</text>
+        <text x="190" y="354">AB=2 m</text>
+        <text x="420" y="142">BC=4 m</text>
+        <text x="384" y="350">θ=37°</text>
+        <text x="588" y="68">初态</text>
+      </g>
+      <g class="anim">
+        <line id="va" x1="0" y1="0" x2="0" y2="0" stroke="#000" stroke-width="1.5" marker-end="url(#arr)"/>
+        <g id="wp" transform="translate(654.6 72.8) rotate(-37)"><rect x="-9" y="-9" width="18" height="18" fill="#fff" stroke="#000" stroke-width="1.5"/></g>
+      </g>
+      <g class="printkey">
+        <line x1="373" y1="284" x2="395.4" y2="267.2" stroke="#000" stroke-width="1.5" marker-end="url(#arr)"/>
+        <g transform="translate(363.4 291.2) rotate(-37)"><rect x="-9" y="-9" width="18" height="18" fill="#fff" stroke="#000" stroke-width="1.5"/></g>
+        <text x="24" y="116" font-family="Arial, 'Microsoft YaHei', sans-serif" font-size="20" fill="#000">末态：t=60.0 s，v=+1.6 m/s</text>
+      </g>
+    </svg>
+    <figcaption class="cap">图1 传送带装置与工件运动动画<span class="print-only">（打印关键帧：t=60.0 s，BC段上滑，v=+1.6 m/s）</span></figcaption>
+  </figure>
+  <div class="controls" role="group" aria-label="播放控制">
+    <button id="play" type="button">暂停</button>
+    <button id="replay" type="button">重播</button>
+    <button type="button" class="sp" data-sp="0.5">0.5×</button>
+    <button type="button" class="sp active" data-sp="1">1×</button>
+    <button type="button" class="sp" data-sp="2">2×</button>
+  </div>
+  <div class="controls" role="group" aria-label="关键状态">
+    <button type="button" data-key="0">初态 0 s</button>
+    <button type="button" data-key="2">第一次到B 2.0 s</button>
+    <button type="button" data-key="3.8">第二次到B 3.8 s</button>
+    <button type="button" data-key="4.8">最高点 4.8 s</button>
+    <button type="button" data-key="6.6">一个周期 6.6 s</button>
+    <button type="button" data-key="60">末态 60.0 s</button>
+  </div>
+  <div class="progress">
+    <span>0</span><input id="scrub" type="range" min="0" max="60" step="0.01" value="0" aria-label="动画进度"><span>60.0 s</span>
+  </div>
+  <div class="live" aria-live="off">
+    <span>t = <b id="tval">0.00</b> s</span>
+    <span>v = <b id="vval">0.00</b> m/s</span>
+    <span class="state">状态：<b id="state">初态：C点，静止</b></span>
+  </div>
+</main>
+<script>
+  const T_END = 60.0, $ = id => document.getElementById(id);
+  const wp = $('wp'), va = $('va'), tval = $('tval'), vval = $('vval'), stateEl = $('state'), scrub = $('scrub'), playBtn = $('play');
+  let t = 0, playing = false, speed = 1, last = null, raf = 0;
+  function state(t) {
+    let s, v, name;
+    if (t <= 2) { s = 4 - t * t; v = -2 * t; name = 'BC段下滑（加速）'; }
+    else if (t <= 2.8) { const u = t - 2; s = -4 * u + 2.5 * u * u; v = -4 + 5 * u; name = 'AB段向左减速'; }
+    else if (t <= 3.2) { const u = t - 2.8; s = -1.6 + 2.5 * u * u; v = 5 * u; name = 'AB段向右加速'; }
+    else if (t <= 3.8) { const u = t - 3.2; s = -1.2 + 2 * u; v = 2; name = 'AB段随带匀速'; }
+    else {
+      const u = (t - 3.8) % 2.8;
+      if (u <= 1) { s = 2 * u - u * u; v = 2 - 2 * u; name = 'BC段上滑减速'; }
+      else if (u <= 2) { const w = u - 1; s = 1 - w * w; v = -2 * w; name = 'BC段下滑返回'; }
+      else if (u <= 2.4) { const w = u - 2; s = -2 * w + 2.5 * w * w; v = -2 + 5 * w; name = 'AB段再次向左减速'; }
+      else { const w = u - 2.4; s = -0.4 + 2.5 * w * w; v = 5 * w; name = 'AB段再次向右加速'; }
+    }
+    const near = (a) => Math.abs(t - a) < 0.005;
+    if (near(0)) name = '初态：C点，静止';
+    else if (near(2)) name = '第一次到达B';
+    else if (near(2.8)) name = 'AB段向左最远点';
+    else if (near(3.2)) name = 'AB段与带同速';
+    else if (near(3.8)) name = '第二次到达B';
+    else if (t > 3.8) {
+      const u = (t - 3.8) % 2.8;
+      if (Math.abs(u - 1) < 0.005) name = 'BC段最高点';
+      else if (Math.abs(u - 2) < 0.005) name = '返回B点';
+      else if (Math.abs(u - 2.4) < 0.005) name = 'AB段向左最远点';
+      else if (u < 0.005 || Math.abs(u - 2.8) < 0.005) name = '周期末：回到B';
+    }
+    if (t > T_END - 0.005) name = '末态：BC段上滑中';
+    return { s, v, name };
+  }
+  function frame(t) {
+    const q = state(t), s = q.s, v = q.v;
+    let x, y, dx, dy;
+    if (s >= 0) { x = 340 + 80 * s; y = 320 - 60 * s; dx = 0.8; dy = -0.6; }
+    else { x = 340 + 100 * s; y = 320; dx = 1; dy = 0; }
+    const bx = s >= 0 ? x - 5.4 : x, by = s >= 0 ? y - 7.2 : y - 9;
+    wp.setAttribute('transform', `translate(${bx.toFixed(2)} ${by.toFixed(2)}) rotate(${s >= 0 ? -37 : 0})`);
+    const sp = Math.abs(v);
+    va.setAttribute('visibility', sp < 0.05 ? 'hidden' : 'visible');
+    if (sp >= 0.05) {
+      const sg = v > 0 ? 1 : -1, len = 12 + 10 * sp, sx = bx + dx * sg * 12, sy = by + dy * sg * 12;
+      va.setAttribute('x1', sx.toFixed(2)); va.setAttribute('y1', sy.toFixed(2));
+      va.setAttribute('x2', (sx + dx * sg * len).toFixed(2)); va.setAttribute('y2', (sy + dy * sg * len).toFixed(2));
+    }
+    tval.textContent = t.toFixed(2);
+    vval.textContent = (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + Math.abs(v).toFixed(2);
+    stateEl.textContent = q.name;
+    scrub.value = t.toFixed(2);
+  }
+  function pause() { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; last = null; playBtn.textContent = '播放'; }
+  function loop(ts) {
+    if (!playing) return;
+    if (last === null) last = ts;
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    t = Math.min(T_END, t + dt * speed); frame(t);
+    if (t >= T_END) { pause(); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (t >= T_END) t = 0;
+    frame(t); playing = true; last = null; playBtn.textContent = '暂停';
+    if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  playBtn.addEventListener('click', () => playing ? pause() : start());
+  $('replay').addEventListener('click', () => { pause(); t = 0; frame(t); start(); });
+  scrub.addEventListener('input', () => { pause(); t = Math.min(T_END, +scrub.value); frame(t); });
+  document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => {
+    speed = +b.dataset.sp;
+    document.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('active', x === b));
+  }));
+  document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => { pause(); t = +b.dataset.key; frame(t); }));
+  const params = new URLSearchParams(location.search);
+  if (params.has('t')) { t = Math.max(0, Math.min(T_END, +params.get('t') || 0)); pause(); frame(t); }
+  else { frame(0); start(); }
+</script>
+</body>
+</html>
